@@ -188,14 +188,14 @@ local Library = {
 
     local Themes = {
         ["Preset"] = {
-            ["Background"] = Color3.fromRGB(20, 22, 24),
-            ["Inline"] = Color3.fromRGB(24, 27, 29),
-            ["Tab"] = Color3.fromRGB(28, 32, 34),
-            ["Text"] = Color3.fromRGB(255, 255, 255),
-            ["Inactive Text"] = Color3.fromRGB(120, 120, 120),
-            ["Accent"] = Color3.fromRGB(179, 165, 255),
-            ["Outline"] = Color3.fromRGB(29, 31, 34),
-            ["Hovered Element"] = Color3.fromRGB(29, 31, 34),
+                    ["Background"] = Color3.fromRGB(14, 15, 17),
+                    ["Inline"] = Color3.fromRGB(26, 28, 30),
+                    ["Tab"] = Color3.fromRGB(30, 32, 34),
+                    ["Text"] = Color3.fromRGB(255, 255, 255),
+                    ["Inactive Text"] = Color3.fromRGB(138, 138, 142),
+                    ["Accent"] = Color3.fromRGB(167, 139, 250),
+                    ["Outline"] = Color3.fromRGB(42, 44, 48),
+                    ["Hovered Element"] = Color3.fromRGB(36, 38, 42),
         },
         ["Sky"] = {
             ["Background"] = Color3.fromRGB(20, 23, 24),
@@ -439,6 +439,14 @@ local Library = {
     end
 
     Library.Exit = function(Self)
+        if Library.MenuBlur then
+            pcall(function()
+                Library.MenuBlur:Destroy()
+            end)
+
+            Library.MenuBlur = nil
+        end
+
         for _, Connection in Library.Connections do 
             Connection:Disconnect()
         end
@@ -3236,6 +3244,7 @@ Library.Watermark = function(Self, Params)
 
             local ESPPreview = {
                 Name = Params.Name or Params.name or "ESP Preview",
+                ShowOn = Params.Page,
 
                 Window = Self,
                 Player = nil,
@@ -3249,8 +3258,8 @@ Library.Watermark = function(Self, Params)
                 Items["ESPPreview"] = Library:Create("Frame", {
                     Name = "\0",
                     Parent = ESPPreview.Window.Items.MainFrame.Instance,
-                    Position = UDim2.new(1, 10, 0, 0),
-                    Size = UDim2.new(0, 200, 0, 260),
+                    Position = UDim2.new(1, -333, 0, 93),
+                    Size = UDim2.new(0, 320, 0, 390),
                     BorderSizePixel = 0,
                     BackgroundColor3 = Library.Theme["Inline"]
                 }):AddToTheme({BackgroundColor3 = 'Inline'})
@@ -3534,6 +3543,8 @@ Library.Watermark = function(Self, Params)
                 Items["Text"].Instance.Text = ESPPreview.Name
             end
 
+            Items["ESPPreview"].Instance.Visible = ESPPreview.ShowOn == nil or ESPPreview.ShowOn == ESPPreview.Window.Current
+
             Self.ESPPreview = ESPPreview
 
             return ESPPreview
@@ -3549,6 +3560,7 @@ Library.Watermark = function(Self, Params)
 
                 IsOpen = true,
                 Pages = { },
+                Sections = { },
                 Items = { }
             }
 
@@ -3560,6 +3572,31 @@ Library.Watermark = function(Self, Params)
                         Parent = Library.Holder.Instance,
                         Scale = math.clamp(Viewport.X / 1573, 0.55, 1)
                     })
+                end
+
+                Items["Backdrop"] = Library:Create("Frame", {
+                    Name = "\0",
+                    Parent = Library.Holder.Instance,
+                    Size = UDim2.new(1, 0, 1, 0),
+                    BorderSizePixel = 0,
+                    ZIndex = 0,
+                    BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+                    BackgroundTransparency = 0.45
+                })
+
+                do
+                    local Lighting = game:GetService("Lighting")
+                    local Blur = Lighting:FindFirstChild("ReptiallianMenuBlur")
+
+                    if not Blur then
+                        Blur = Instance.new("BlurEffect")
+                        Blur.Name = "ReptiallianMenuBlur"
+                        Blur.Size = 25
+                        Blur.Parent = Lighting
+                    end
+
+                    Blur.Enabled = true
+                    Library.MenuBlur = Blur
                 end
 
                 Items["MainFrame"] = Library:Create("Frame", {
@@ -3590,10 +3627,10 @@ Library.Watermark = function(Self, Params)
                 Items["Top"] = Library:Create("Frame", {
                     Name = "\0",
                     Parent = Items["MainFrame"].Instance,
-                    Size = UDim2.new(1, 0, 0, 55),
+                    Size = UDim2.new(1, 0, 0, 46),
                     BorderSizePixel = 0,
-                    BackgroundColor3 = Library.Theme["Inline"]
-                }):AddToTheme({BackgroundColor3 = 'Inline'})
+                    BackgroundColor3 = Library.Theme["Background"]
+                }):AddToTheme({BackgroundColor3 = 'Background'})
                 
                 Library:Create("UICorner", {
                     Name = "\0",
@@ -3677,11 +3714,80 @@ Library.Watermark = function(Self, Params)
                     Name = "\0",
                     Parent = Items["MainFrame"].Instance,
                     BackgroundTransparency = 1,
-                    Position = UDim2.new(0, 0, 0, 56),
-                    Size = UDim2.new(1, 0, 1, -56),
+                    Position = UDim2.new(0, 0, 0, 93),
+                    Size = UDim2.new(1, 0, 1, -93),
                     BorderSizePixel = 0,
                     BackgroundColor3 = Library.Theme["Text"]
                 }):AddToTheme({BackgroundColor3 = 'Text'})                
+
+                if Window.Logo == "" then
+                    Items["Logo"].Instance.Visible = false
+                end
+
+                if Window.SubName ~= "" then
+                    Items["Title"].Instance.Position = UDim2.new(0, Window.Logo ~= "" and 52 or 20, 0, 8)
+                    Items["SubTitle"].Instance.Position = UDim2.new(0, Window.Logo ~= "" and 52 or 20, 0, 26)
+                else
+                    Items["SubTitle"].Instance.Visible = false
+                    Items["Title"].Instance.Position = UDim2.new(0, Window.Logo ~= "" and 52 or 20, 0, 12)
+                end
+
+                do -- Search bar
+                    Items["SearchBox"] = Library:Create("Frame", {
+                        Name = "\0",
+                        Parent = Items["MainFrame"].Instance,
+                        Position = UDim2.new(0, 17, 0, 48),
+                        Size = UDim2.new(0, 240, 0, 36),
+                        BorderSizePixel = 0,
+                        BackgroundColor3 = Library.Theme["Tab"]
+                    }):AddToTheme({BackgroundColor3 = 'Tab'})
+
+                    Library:Create("UICorner", {
+                        Name = "\0",
+                        Parent = Items["SearchBox"].Instance
+                    })
+
+                    Library:Create("UIStroke", {
+                        Name = "\0",
+                        Parent = Items["SearchBox"].Instance,
+                        Color = Library.Theme["Outline"],
+                        ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+                    }):AddToTheme({Color = 'Outline'})
+
+                    Items["SearchIcon"] = Library:Create("ImageLabel", {
+                        Name = "\0",
+                        Parent = Items["SearchBox"].Instance,
+                        AnchorPoint = Vector2.new(0, 0.5),
+                        Position = UDim2.new(0, 11, 0.5, 0),
+                        Size = UDim2.new(0, 15, 0, 15),
+                        Image = "rbxassetid://132783180980031",
+                        ImageColor3 = Library.Theme["Inactive Text"],
+                        BackgroundTransparency = 1,
+                        BorderSizePixel = 0
+                    }):AddToTheme({ImageColor3 = 'Inactive Text'})
+
+                    Items["SearchInput"] = Library:Create("TextBox", {
+                        Name = "\0",
+                        Parent = Items["SearchBox"].Instance,
+                        FontFace = Library.Font,
+                        TextSize = Library.FontSize,
+                        PlaceholderText = "Search all settings",
+                        PlaceholderColor3 = Library.Theme["Inactive Text"],
+                        Text = "",
+                        TextColor3 = Library.Theme["Text"],
+                        Position = UDim2.new(0, 34, 0, 0),
+                        Size = UDim2.new(1, -42, 1, 0),
+                        BackgroundTransparency = 1,
+                        TextXAlignment = Enum.TextXAlignment.Left,
+                        BorderSizePixel = 0,
+                        ClearTextOnFocus = false,
+                        ClipsDescendants = true
+                    }):AddToTheme({TextColor3 = 'Text'})
+
+                    Library:Connect(Items["SearchInput"].Instance:GetPropertyChangedSignal("Text"), function()
+                        Window:ApplySearch(Items["SearchInput"].Instance.Text)
+                    end)
+                end
 
                 do -- Menu / Lock side buttons
                     local function CreateSideButton(Text, YOffset)
@@ -3776,12 +3882,98 @@ Library.Watermark = function(Self, Params)
                 Debounce = true 
 
                 Window.IsOpen = Bool
+
+                Items["Backdrop"].Instance.Visible = Bool
+
+                if Library.MenuBlur then
+                    Library.MenuBlur.Enabled = Bool
+                end
+
                 Items["MainFrame"]:FadeDescendants(Bool, function()
                     Debounce = false
                 end)
 
                 for Index, Value in Library.OpenFrames do 
                     Value:SetOpen(false)
+                end
+            end
+
+            function Window:ApplySearch(Query)
+                Query = string.lower(tostring(Query or ""))
+                Query = Query:match("^%s*(.-)%s*$") or ""
+
+                local function Matches(Text)
+                    return Query == "" or (Text ~= nil and string.find(string.lower(tostring(Text)), Query, 1, true) ~= nil)
+                end
+
+                local function FrameMatches(Frame)
+                    if Query == "" then
+                        return true
+                    end
+
+                    for _, Descendant in Frame:GetDescendants() do
+                        if Descendant:IsA("TextLabel") or Descendant:IsA("TextButton") or Descendant:IsA("TextBox") then
+                            if Matches(Descendant.Text) then
+                                return true
+                            end
+                        end
+                    end
+
+                    return false
+                end
+
+                for _, Section in (Window.Sections or { }) do
+                    local SectionFrame = Section.Items["Section"]
+                    local HeaderMatched = Matches(Section.Items["Text"].Instance.Text)
+
+                    if Section.TabList and not HeaderMatched then
+                        for _, TabData in Section.TabList do
+                            if Matches(TabData.Button.Instance.Text) then
+                                HeaderMatched = true
+                                break
+                            end
+                        end
+                    end
+
+                    local Targets = { }
+
+                    if Section.TabList then
+                        for _, TabData in Section.TabList do
+                            for _, Child in TabData.Frame.Instance:GetChildren() do
+                                if Child:IsA("GuiObject") then
+                                    table.insert(Targets, Child)
+                                end
+                            end
+                        end
+                    elseif Section.BaseContent then
+                        for _, Child in Section.BaseContent.Instance:GetChildren() do
+                            if Child:IsA("GuiObject") then
+                                table.insert(Targets, Child)
+                            end
+                        end
+                    end
+
+                    local AnyMatched = false
+
+                    for _, Element in Targets do
+                        local ElementMatched = HeaderMatched or FrameMatches(Element)
+
+                        if Query ~= "" then
+                            Element.Visible = ElementMatched
+                        else
+                            Element.Visible = true
+                        end
+
+                        if ElementMatched then
+                            AnyMatched = true
+                        end
+                    end
+
+                    if Query ~= "" then
+                        SectionFrame.Instance.Visible = HeaderMatched or AnyMatched
+                    else
+                        SectionFrame.Instance.Visible = true
+                    end
                 end
             end
 
@@ -3872,8 +4064,8 @@ Library.Watermark = function(Self, Params)
                 Library:Create("UIPadding", {
                     Name = "\0",
                     Parent = Items["Inactive"].Instance,
-                    PaddingRight = UDim.new(0, 8),
-                    PaddingLeft = UDim.new(0, 8)
+                    PaddingRight = UDim.new(0, 6),
+                    PaddingLeft = UDim.new(0, 6)
                 })                
 
                 Items["Page"] = Library:Create("Frame", {
@@ -3890,7 +4082,7 @@ Library.Watermark = function(Self, Params)
                     Parent = Items["Page"].Instance,
                     FillDirection = Enum.FillDirection.Horizontal,
                     HorizontalFlex = Enum.UIFlexAlignment.Fill,
-                    Padding = UDim.new(0, 10),
+                    Padding = UDim.new(0, 14),
                     SortOrder = Enum.SortOrder.LayoutOrder
                 })
                 
@@ -3910,9 +4102,9 @@ Library.Watermark = function(Self, Params)
                 Library:Create("UIPadding", {
                     Name = "\0",
                     Parent = Items["LeftColumn"].Instance,
-                    PaddingTop = UDim.new(0, 10),
-                    PaddingLeft = UDim.new(0, 10),
-                    PaddingBottom = UDim.new(0, 10)
+                    PaddingTop = UDim.new(0, 13),
+                    PaddingLeft = UDim.new(0, 13),
+                    PaddingBottom = UDim.new(0, 13)
                 })
                 
                 Library:Create("UIListLayout", {
@@ -3938,9 +4130,9 @@ Library.Watermark = function(Self, Params)
                 Library:Create("UIPadding", {
                     Name = "\0",
                     Parent = Items["RightColumn"].Instance,
-                    PaddingTop = UDim.new(0, 10),
-                    PaddingRight = UDim.new(0, 10),
-                    PaddingBottom = UDim.new(0, 10)
+                    PaddingTop = UDim.new(0, 13),
+                    PaddingRight = UDim.new(0, 13),
+                    PaddingBottom = UDim.new(0, 13)
                 })
                 
                 Library:Create("UIListLayout", {
@@ -3996,6 +4188,13 @@ Library.Watermark = function(Self, Params)
                 Items["Text"]:Tween({TextColor3 = Library.Theme.Text})
 
                 Page.Window.Current = Page
+
+                local Preview = Page.Window.ESPPreview
+
+                if Preview then
+                    Preview.Items["ESPPreview"].Instance.Visible = Preview.ShowOn == nil or Preview.ShowOn == Page
+                end
+
                 Page.Active = true
             end
 
@@ -4037,14 +4236,21 @@ Library.Section = function(Self, Params)
             Name = "\0",
             Parent = Items["Section"].Instance
         })
+
+        Library:Create("UIStroke", {
+            Name = "\0",
+            Parent = Items["Section"].Instance,
+            Color = Library.Theme["Outline"],
+            ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        }):AddToTheme({Color = 'Outline'})
         
         Items["Top"] = Library:Create("Frame", {
             Name = "\0",
             Parent = Items["Section"].Instance,
-            Size = UDim2.new(1, 0, 0, 40),
+            Size = UDim2.new(1, 0, 0, 34),
             BorderSizePixel = 0,
-            BackgroundColor3 = Library.Theme["Tab"]
-        }):AddToTheme({BackgroundColor3 = 'Tab'})
+            BackgroundColor3 = Library.Theme["Inline"]
+        }):AddToTheme({BackgroundColor3 = 'Inline'})
         
         Library:Create("UICorner", {
             Name = "\0",
@@ -4087,7 +4293,7 @@ Library.Section = function(Self, Params)
         Library:Create("UIListLayout", {
             Name = "\0",
             Parent = Items["Content"].Instance,
-            Padding = UDim.new(0, 6),
+            Padding = UDim.new(0, 16),
             SortOrder = Enum.SortOrder.LayoutOrder
         })
 
@@ -4098,7 +4304,146 @@ Library.Section = function(Self, Params)
         })                
 
         Section.Items = Items
-    end 
+    end
+
+    Section.BaseContent = Items["Content"]
+
+    if Section.Window then
+        Section.Window.Sections = Section.Window.Sections or { }
+        table.insert(Section.Window.Sections, Section)
+    end
+
+    function Section:Tab(Params)
+        Params = Params or { }
+
+        local TabName = Params.Name or Params.name or "Tab"
+
+        if not Section.TabList then
+            Section.TabList = { }
+
+            Items["Text"].Instance.Visible = false
+
+            Library:Create("UIPadding", {
+                Name = "\0",
+                Parent = Items["Top"].Instance,
+                PaddingLeft = UDim.new(0, 12)
+            })
+
+            Library:Create("UIListLayout", {
+                Name = "\0",
+                Parent = Items["Top"].Instance,
+                VerticalAlignment = Enum.VerticalAlignment.Center,
+                FillDirection = Enum.FillDirection.Horizontal,
+                Padding = UDim.new(0, 6),
+                SortOrder = Enum.SortOrder.LayoutOrder
+            })
+
+            Library:Create("Frame", {
+                Name = "\0",
+                Parent = Items["Top"].Instance,
+                Position = UDim2.new(0, 0, 1, -1),
+                Size = UDim2.new(1, 0, 0, 1),
+                BorderSizePixel = 0,
+                ZIndex = 3,
+                BackgroundColor3 = Library.Theme["Outline"]
+            }):AddToTheme({BackgroundColor3 = 'Outline'})
+        end
+
+        local IsActive = #Section.TabList == 0
+
+        local TabButton = Library:Create("TextButton", {
+            Name = "\0",
+            Parent = Items["Top"].Instance,
+            FontFace = Library.Font,
+            TextSize = Library.FontSize + 1,
+            Text = TabName,
+            TextColor3 = Library.Theme[IsActive and "Text" or "Inactive Text"],
+            AutoButtonColor = false,
+            BackgroundTransparency = 1,
+            Size = UDim2.new(0, 0, 1, 0),
+            AutomaticSize = Enum.AutomaticSize.X,
+            BorderSizePixel = 0,
+            LayoutOrder = #Section.TabList + 1
+        }):AddToTheme({TextColor3 = IsActive and 'Text' or 'Inactive Text'})
+
+        Library:Create("UIPadding", {
+            Name = "\0",
+            Parent = TabButton.Instance,
+            PaddingLeft = UDim.new(0, 8),
+            PaddingRight = UDim.new(0, 8)
+        })
+
+        local TabFrame = Library:Create("Frame", {
+            Name = "\0",
+            Parent = IsActive and Section.BaseContent.Instance or Library.UnusedHolder.Instance,
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            BorderSizePixel = 0
+        })
+
+        Library:Create("UIListLayout", {
+            Name = "\0",
+            Parent = TabFrame.Instance,
+            Padding = UDim.new(0, 16),
+            SortOrder = Enum.SortOrder.LayoutOrder
+        })
+
+        local TabData = {
+            Name = TabName,
+            Button = TabButton,
+            Frame = TabFrame
+        }
+
+        function TabData:Select()
+            if Section.ActiveTab == TabData then
+                return
+            end
+
+            local Old = Section.ActiveTab
+
+            if Old then
+                Old.Frame.Instance.Parent = Library.UnusedHolder.Instance
+
+                Old.Button:ChangeItemTheme({TextColor3 = "Inactive Text"})
+                Old.Button:Tween({TextColor3 = Library.Theme["Inactive Text"]})
+            end
+
+            TabFrame.Instance.Parent = Section.BaseContent.Instance
+
+            TabButton:ChangeItemTheme({TextColor3 = "Text"})
+            TabButton:Tween({TextColor3 = Library.Theme.Text})
+
+            Section.ActiveTab = TabData
+            Section.Items["Content"] = TabData.Frame
+        end
+
+        TabButton:OnHover(function()
+            if Section.ActiveTab ~= TabData then
+                TabButton:Tween({TextColor3 = Library.Theme.Text})
+            end
+        end, function()
+            if Section.ActiveTab ~= TabData then
+                TabButton:Tween({TextColor3 = Library.Theme["Inactive Text"]})
+            end
+        end)
+
+        TabButton:Connect("MouseButton1Down", function()
+            TabData:Select()
+        end)
+
+        table.insert(Section.TabList, TabData)
+
+        if IsActive then
+            Section.ActiveTab = TabData
+            Section.Items["Content"] = TabData.Frame
+
+            TabButton:ChangeItemTheme({TextColor3 = "Text"})
+            TabButton.Instance.TextColor3 = Library.Theme.Text
+        end
+
+        return TabData
+    end
 
     return setmetatable(Section, Library)
 end
@@ -4138,7 +4483,7 @@ end
                     Text = "",
                     AutoButtonColor = false,
                     BackgroundTransparency = 1,
-                    Size = UDim2.new(1, 0, 0, 18),
+                    Size = UDim2.new(1, 0, 0, 24),
                     BorderSizePixel = 0
                 })
                 
@@ -4150,7 +4495,7 @@ end
                     TextColor3 = Library.Theme["Inactive Text"],
                     Text = Toggle.Name,
                     AnchorPoint = Vector2.new(0, 0.5),
-                    Position = UDim2.new(0, 0, 0.5, 0),
+                    Position = UDim2.new(0, 35, 0.5, 0),
                     BackgroundTransparency = 1,
                     TextXAlignment = Enum.TextXAlignment.Left,
                     BorderSizePixel = 0,
@@ -4160,9 +4505,9 @@ end
                 Items["IndicatorOutline"] = Library:Create("Frame", {
                     Name = "\0",
                     Parent = Items["Toggle"].Instance,
-                    AnchorPoint = Vector2.new(1, 0),
-                    Position = UDim2.new(1, 0, 0, 0),
-                    Size = UDim2.new(0, 18, 0, 18),
+                    AnchorPoint = Vector2.new(0, 0),
+                    Position = UDim2.new(0, 0, 0, 0),
+                    Size = UDim2.new(0, 24, 0, 24),
                     BorderSizePixel = 0,
                     BackgroundColor3 = Library.Theme["Outline"]
                 }):AddToTheme({BackgroundColor3 = 'Outline'})
@@ -4170,10 +4515,10 @@ end
                 Library:Create("UICorner", {
                     Name = "\0",
                     Parent = Items["IndicatorOutline"].Instance,
-                    TopLeftRadius = UDim.new(0, 4),
-                    TopRightRadius = UDim.new(0, 4),
-                    BottomRightRadius = UDim.new(0, 4),
-                    BottomLeftRadius = UDim.new(0, 4)
+                    TopLeftRadius = UDim.new(0, 6),
+                    TopRightRadius = UDim.new(0, 6),
+                    BottomRightRadius = UDim.new(0, 6),
+                    BottomLeftRadius = UDim.new(0, 6)
                 })
                 
                 Items["Indicator"] = Library:Create("Frame", {
@@ -4188,10 +4533,10 @@ end
                 Library:Create("UICorner", {
                     Name = "\0",
                     Parent = Items["Indicator"].Instance,
-                    TopLeftRadius = UDim.new(0, 4),
-                    TopRightRadius = UDim.new(0, 4),
-                    BottomRightRadius = UDim.new(0, 4),
-                    BottomLeftRadius = UDim.new(0, 4)
+                    TopLeftRadius = UDim.new(0, 6),
+                    TopRightRadius = UDim.new(0, 6),
+                    BottomRightRadius = UDim.new(0, 6),
+                    BottomLeftRadius = UDim.new(0, 6)
                 })
                 
                 Items["Inline"] = Library:Create("Frame", {
@@ -4205,10 +4550,10 @@ end
                 Library:Create("UICorner", {
                     Name = "\0",
                     Parent = Items["Inline"].Instance,
-                    TopLeftRadius = UDim.new(0, 4),
-                    TopRightRadius = UDim.new(0, 4),
-                    BottomRightRadius = UDim.new(0, 4),
-                    BottomLeftRadius = UDim.new(0, 4)
+                    TopLeftRadius = UDim.new(0, 6),
+                    TopRightRadius = UDim.new(0, 6),
+                    BottomRightRadius = UDim.new(0, 6),
+                    BottomLeftRadius = UDim.new(0, 6)
                 })
                 
                 Items["Check"] = Library:Create("ImageLabel", {
@@ -4220,7 +4565,7 @@ end
                     Image = "rbxassetid://133055463536692",
                     BackgroundTransparency = 1,
                     Position = UDim2.new(0.5, 0, 0.5, 0),
-                    Size = UDim2.new(0, 12, 0, 12),
+                    Size = UDim2.new(0, 14, 0, 14),
                     BorderSizePixel = 0
                 })
                 
@@ -4239,7 +4584,7 @@ end
                     Parent = Items["Toggle"].Instance,
                     AnchorPoint = Vector2.new(1, 0),
                     BackgroundTransparency = 1,
-                    Position = UDim2.new(1, -26, 0, 0),
+                    Position = UDim2.new(1, -6, 0, 0),
                     Size = UDim2.new(0, 0, 1, 0),
                     BorderSizePixel = 0,
                     AutomaticSize = Enum.AutomaticSize.X
@@ -4531,7 +4876,7 @@ end
                     Name = "\0",
                     Parent = Parent.Instance,
                     BackgroundTransparency = 1,
-                    Size = UDim2.new(1, 0, 0, 32),
+                    Size = UDim2.new(1, 0, 0, 42),
                     BorderSizePixel = 0
                 })
                 
@@ -4566,10 +4911,10 @@ end
                 Library:Create("UICorner", {
                     Name = "\0",
                     Parent = Items["RealSliderOutline"].Instance,
-                    TopLeftRadius = UDim.new(0, 2),
-                    TopRightRadius = UDim.new(0, 2),
-                    BottomRightRadius = UDim.new(0, 2),
-                    BottomLeftRadius = UDim.new(0, 2)
+                    TopLeftRadius = UDim.new(0, 4),
+                    TopRightRadius = UDim.new(0, 4),
+                    BottomRightRadius = UDim.new(0, 4),
+                    BottomLeftRadius = UDim.new(0, 4)
                 })
                 
                 Items["RealSlider"] = Library:Create("TextButton", {
@@ -4627,7 +4972,7 @@ end
                     AnchorPoint = Vector2.new(0.5, 0.5),
                     Position = UDim2.new(0.5, 0, 0.5, 0),
                     BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-                    Size = UDim2.new(0, 12, 0, 12),
+                    Size = UDim2.new(0, 16, 0, 16),
                     BorderSizePixel = 0
                 })
                 
@@ -4643,8 +4988,8 @@ end
                 Items["DraggerInline"] = Library:Create("Frame", {
                     Name = "\0",
                     Parent = Items["DraggerOutline"].Instance,
-                    Position = UDim2.new(0, 2, 0, 2),
-                    Size = UDim2.new(1, -4, 1, -4),
+                    Position = UDim2.new(0, 3, 0, 3),
+                    Size = UDim2.new(1, -6, 1, -6),
                     BorderSizePixel = 0,
                     BackgroundColor3 = Library.Theme["Accent"]
                 }):AddToTheme({BackgroundColor3 = 'Accent'})
@@ -5638,7 +5983,7 @@ end
                     Name = "\0",
                     Parent = Parent.Instance,
                     BackgroundTransparency = 1,
-                    Size = UDim2.new(1, 0, 0, 51),
+                    Size = UDim2.new(1, 0, 0, 57),
                     BorderSizePixel = 0
                 })
                 
@@ -5660,7 +6005,7 @@ end
                     Parent = Items["Textbox"].Instance,
                     AnchorPoint = Vector2.new(0, 1),
                     Position = UDim2.new(0, 0, 1, 0),
-                    Size = UDim2.new(1, 0, 0, 30),
+                    Size = UDim2.new(1, 0, 0, 36),
                     BorderSizePixel = 0,
                     BackgroundColor3 = Library.Theme["Outline"]
                 }):AddToTheme({BackgroundColor3 = 'Outline'})
@@ -5668,10 +6013,10 @@ end
                 Library:Create("UICorner", {
                     Name = "\0",
                     Parent = Items["BackgroundOutline"].Instance,
-                    TopLeftRadius = UDim.new(0, 4),
-                    TopRightRadius = UDim.new(0, 4),
-                    BottomRightRadius = UDim.new(0, 4),
-                    BottomLeftRadius = UDim.new(0, 4)
+                    TopLeftRadius = UDim.new(0, 8),
+                    TopRightRadius = UDim.new(0, 8),
+                    BottomRightRadius = UDim.new(0, 8),
+                    BottomLeftRadius = UDim.new(0, 8)
                 })
                 
                 Items["Background"] = Library:Create("Frame", {
@@ -5687,10 +6032,10 @@ end
                 Library:Create("UICorner", {
                     Name = "\0",
                     Parent = Items["Background"].Instance,
-                    TopLeftRadius = UDim.new(0, 4),
-                    TopRightRadius = UDim.new(0, 4),
-                    BottomRightRadius = UDim.new(0, 4),
-                    BottomLeftRadius = UDim.new(0, 4)
+                    TopLeftRadius = UDim.new(0, 8),
+                    TopRightRadius = UDim.new(0, 8),
+                    BottomRightRadius = UDim.new(0, 8),
+                    BottomLeftRadius = UDim.new(0, 8)
                 })
                 
                 Items["Input"] = Library:Create("TextBox", {
