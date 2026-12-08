@@ -191,9 +191,9 @@ local Library = {
                     ["Background"] = Color3.fromRGB(14, 15, 17),
                     ["Inline"] = Color3.fromRGB(26, 28, 30),
                     ["Tab"] = Color3.fromRGB(30, 32, 34),
-                    ["Text"] = Color3.fromRGB(255, 255, 255),
-                    ["Inactive Text"] = Color3.fromRGB(138, 138, 142),
-                    ["Accent"] = Color3.fromRGB(167, 139, 250),
+                    ["Text"] = Color3.fromRGB(232, 232, 236),
+                    ["Inactive Text"] = Color3.fromRGB(112, 113, 121),
+                    ["Accent"] = Color3.fromRGB(143, 135, 184),
                     ["Outline"] = Color3.fromRGB(42, 44, 48),
                     ["Hovered Element"] = Color3.fromRGB(36, 38, 42),
         },
@@ -900,8 +900,8 @@ local Library = {
     end
 
     Library.Round = function(Self, Number, Float)
-        local Multiplier = 1 / (Float or 1)
-        return math.floor(Number * Multiplier) / Multiplier
+        local Multiplier = 10 ^ (Float or 0)
+        return math.floor(Number * Multiplier + 0.5) / Multiplier
     end
 
     Library.GetConfig = function(Self)
@@ -2756,13 +2756,13 @@ Library.Watermark = function(Self, Params)
                     Parent = Items["Watermark"].Instance,
                     LayoutOrder = 2,
                     RichText = true,
-                    TextColor3 = Library.Theme["Text"],
+                    TextColor3 = Library.Theme["Accent"],
                     Text = WatermarkUser ~= "" and (Watermark.Name .. ' <font color="rgb(125, 125, 125)">| ' .. WatermarkUser .. '</font>') or Watermark.Name,
                     BackgroundTransparency = 1,
                     TextXAlignment = Enum.TextXAlignment.Left,
                     BorderSizePixel = 0,
                     AutomaticSize = Enum.AutomaticSize.XY
-                }):AddToTheme({TextColor3 = 'Text'})
+                }):AddToTheme({TextColor3 = 'Accent'})
 
                 Watermark.Items = Items
             end
@@ -3739,8 +3739,8 @@ Library.Watermark = function(Self, Params)
                         Position = UDim2.new(0, 17, 0, 48),
                         Size = UDim2.new(0, 240, 0, 36),
                         BorderSizePixel = 0,
-                        BackgroundColor3 = Library.Theme["Tab"]
-                    }):AddToTheme({BackgroundColor3 = 'Tab'})
+                        BackgroundColor3 = Color3.fromRGB(21, 22, 24)
+                    })
 
                     Library:Create("UICorner", {
                         Name = "\0",
@@ -4229,8 +4229,8 @@ Library.Section = function(Self, Params)
             Size = UDim2.new(1, 0, 0, 75),
             BorderSizePixel = 0,
             AutomaticSize = Enum.AutomaticSize.Y,
-            BackgroundColor3 = Library.Theme["Inline"]
-        }):AddToTheme({BackgroundColor3 = 'Inline'})
+            BackgroundColor3 = Color3.fromRGB(21, 22, 24)
+        })
         
         Library:Create("UICorner", {
             Name = "\0",
@@ -4284,7 +4284,7 @@ Library.Section = function(Self, Params)
             Name = "\0",
             Parent = Items["Section"].Instance,
             BackgroundTransparency = 1,
-            Position = UDim2.new(0, 12, 0, 52),
+            Position = UDim2.new(0, 12, 0, 56),
             Size = UDim2.new(1, -24, 0, 0),
             BorderSizePixel = 0,
             AutomaticSize = Enum.AutomaticSize.Y
@@ -4621,7 +4621,6 @@ end
                     Items["Text"]:Tween({TextColor3 = Library.Theme.Text})
 
                     Items["Inline"]:Tween({Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 0})
-                    Items["Check"]:Tween({ImageTransparency = 0})
                 else
                     Items["Text"]:ChangeItemTheme({TextColor3 = "Inactive Text"})
                     Items["Text"]:Tween({TextColor3 = Library.Theme["Inactive Text"]})
@@ -4906,10 +4905,10 @@ end
                     AutoButtonColor = false,
                     AnchorPoint = Vector2.new(0, 1),
                     Position = UDim2.new(0, 0, 1, 0),
-                    Size = UDim2.new(1, 0, 0, 8),
+                    Size = UDim2.new(1, 0, 0, 11),
                     BorderSizePixel = 0,
-                    BackgroundColor3 = Library.Theme["Outline"]
-                }):AddToTheme({BackgroundColor3 = 'Outline'})
+                    BackgroundColor3 = Color3.fromRGB(38, 39, 43)
+                })
                 
                 Library:Create("UICorner", {
                     Name = "\0",
@@ -4931,8 +4930,8 @@ end
                     Position = UDim2.new(0, 1, 0, 1),
                     Size = UDim2.new(1, -2, 1, -2),
                     BorderSizePixel = 0,
-                    BackgroundColor3 = Library.Theme["Background"]
-                }):AddToTheme({BackgroundColor3 = 'Background'})
+                    BackgroundColor3 = Color3.fromRGB(32, 33, 38)
+                })
                 
                 Library:Create("UICorner", {
                     Name = "\0",
@@ -4974,8 +4973,8 @@ end
                     Parent = Items["RealSlider"].Instance,
                     AnchorPoint = Vector2.new(0.5, 0.5),
                     Position = UDim2.new(0.5, 0, 0.5, 0),
-                    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-                    Size = UDim2.new(0, 16, 0, 16),
+                    BackgroundColor3 = Color3.fromRGB(210, 205, 232),
+                    Size = UDim2.new(0, 10, 0, 18),
                     BorderSizePixel = 0
                 })
                 
@@ -4994,8 +4993,9 @@ end
                     Position = UDim2.new(0, 3, 0, 3),
                     Size = UDim2.new(1, -6, 1, -6),
                     BorderSizePixel = 0,
-                    BackgroundColor3 = Library.Theme["Accent"]
-                }):AddToTheme({BackgroundColor3 = 'Accent'})
+                    BackgroundTransparency = 1,
+                    BackgroundColor3 = Color3.fromRGB(210, 205, 232)
+                })
                 
                 Library:Create("UICorner", {
                     Name = "\0",
@@ -5986,7 +5986,7 @@ end
                     Name = "\0",
                     Parent = Parent.Instance,
                     BackgroundTransparency = 1,
-                    Size = UDim2.new(1, 0, 0, 57),
+                    Size = UDim2.new(1, 0, 0, 71),
                     BorderSizePixel = 0
                 })
                 
@@ -6008,7 +6008,7 @@ end
                     Parent = Items["Textbox"].Instance,
                     AnchorPoint = Vector2.new(0, 1),
                     Position = UDim2.new(0, 0, 1, 0),
-                    Size = UDim2.new(1, 0, 0, 36),
+                    Size = UDim2.new(1, 0, 0, 48),
                     BorderSizePixel = 0,
                     BackgroundColor3 = Library.Theme["Outline"]
                 }):AddToTheme({BackgroundColor3 = 'Outline'})
