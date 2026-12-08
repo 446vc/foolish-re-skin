@@ -4191,7 +4191,7 @@ Library.Watermark = function(Self, Params)
 
                 local Preview = Page.Window.ESPPreview
 
-                if Preview then
+                if type(Preview) == "table" and Preview.Items then
                     Preview.Items["ESPPreview"].Instance.Visible = Preview.ShowOn == nil or Preview.ShowOn == Page
                 end
 
@@ -4417,6 +4417,9 @@ Library.Section = function(Self, Params)
             Section.ActiveTab = TabData
             Section.Items["Content"] = TabData.Frame
         end
+
+        TabButton.Instance.Text = TabName
+        TabButton.Instance.TextSize = Library.FontSize + 1
 
         TabButton:OnHover(function()
             if Section.ActiveTab ~= TabData then
@@ -6898,7 +6901,7 @@ end
                     })
                 end
 
-                if Self.ESPPreview then
+                if type(Self.ESPPreview) == "table" then
                     MenuSection:Toggle({
                         Name = "ESP Preview",
                         Flag = "ESPPreview",
